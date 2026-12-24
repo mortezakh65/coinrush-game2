@@ -186,46 +186,16 @@ let audioContext=null;
 let combo=0,comboTimer=null;
 let activeSkin=localStorage.getItem('cr_skin')||'gold';
 let unlockedSkins=JSON.parse(localStorage.getItem('cr_skins')||'["gold"]');
+const coinAudio=new Audio('./coin-drop.mp3');
+coinAudio.preload='auto';
+coinAudio.volume=0.78;
 function playCoinSound(){
  if(!soundOn)return;
  try{
-  const AudioCtx=window.AudioContext||window.webkitAudioContext;
-  if(!AudioCtx)return;
-  audioContext=audioContext||new AudioCtx();
-  if(audioContext.state==='suspended')audioContext.resume();
-  const now=audioContext.currentTime;
-  // افتادن یک سکه روی دسته‌ای سکه: برخورد اصلی و چند ریزجِلینگِ پشت‌سرهم
-  const hits=[[0,1480,.13,.20],[.035,2260,.10,.14],[.078,1820,.13,.12],[.125,2780,.085,.10],[.182,2140,.10,.075],[.245,3200,.065,.055],[.315,2460,.075,.04]];
-  hits.forEach(([delay,freq,duration,volume],i)=>{
-   const osc=audioContext.createOscillator(),gain=audioContext.createGain();
-   const partial=audioContext.createOscillator(),partialGain=audioContext.createGain();
-   osc.type='sine';partial.type='sine';
-   osc.frequency.setValueAtTime(freq,now+delay);
-   osc.frequency.exponentialRampToValueAtTime(freq*(.91-i*.008),now+delay+duration);
-   partial.frequency.setValueAtTime(freq*1.48,now+delay);
-   partial.frequency.exponentialRampToValueAtTime(freq*1.38,now+delay+duration*.72);
-   gain.gain.setValueAtTime(.0001,now+delay);
-   gain.gain.exponentialRampToValueAtTime(volume,now+delay+.0025);
-   gain.gain.exponentialRampToValueAtTime(.0001,now+delay+duration);
-   partialGain.gain.setValueAtTime(.0001,now+delay);
-   partialGain.gain.exponentialRampToValueAtTime(volume*.28,now+delay+.002);
-   partialGain.gain.exponentialRampToValueAtTime(.0001,now+delay+duration*.72);
-   osc.connect(gain);gain.connect(audioContext.destination);
-   partial.connect(partialGain);partialGain.connect(audioContext.destination);
-   osc.start(now+delay);osc.stop(now+delay+duration+.01);
-   partial.start(now+delay);partial.stop(now+delay+duration+.01);
-  });
-  const length=Math.floor(audioContext.sampleRate*.11);
-  const buffer=audioContext.createBuffer(1,length,audioContext.sampleRate);
-  const data=buffer.getChannelData(0);
-  for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/length,3);
-  const noise=audioContext.createBufferSource(),filter=audioContext.createBiquadFilter(),noiseGain=audioContext.createGain();
-  noise.buffer=buffer;filter.type='highpass';filter.frequency.value=5200;
-  noiseGain.gain.setValueAtTime(.0001,now);
-  noiseGain.gain.linearRampToValueAtTime(.025,now+.004);
-  noiseGain.gain.exponentialRampToValueAtTime(.0001,now+.11);
-  noise.connect(filter);filter.connect(noiseGain);noiseGain.connect(audioContext.destination);
-  noise.start(now);
+  coinAudio.pause();
+  coinAudio.currentTime=0;
+  const playback=coinAudio.play();
+  if(playback&&typeof playback.catch==='function')playback.catch(()=>{});
  }catch(e){}
 }
 const today=()=>new Date().toDateString();
