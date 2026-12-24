@@ -34,6 +34,12 @@ header{display:flex;align-items:center;justify-content:space-between;margin:4px 
 .coin-float{position:absolute;left:50%;top:38px;z-index:3;pointer-events:none;color:#ffe58b;font-weight:900;font-size:23px;text-shadow:0 2px 12px #ffad32aa;animation:coinFloat .75s ease-out forwards}
 @keyframes coinFloat{0%{opacity:0;transform:translate(-50%,8px) scale(.7)}18%{opacity:1;transform:translate(-50%,0) scale(1.15)}100%{opacity:0;transform:translate(-50%,-68px) scale(.9)}}
 .coin-face{transition:filter .12s}
+.coin-face.skin-emerald{background:radial-gradient(circle at 34% 26%,#d7fff0,#42d6a0 55%,#087b62);border-color:#8affd0;color:#075b48;text-shadow:0 2px #d6fff0}
+.coin-face.skin-ruby{background:radial-gradient(circle at 34% 26%,#ffd5dc,#f15b78 55%,#8c173d);border-color:#ff9aac;color:#74132f;text-shadow:0 2px #ffd5dc}
+.coin-face.skin-silver{background:radial-gradient(circle at 34% 26%,#fff,#cbd5e1 55%,#64748b);border-color:#e2e8f0;color:#475569;text-shadow:0 2px #fff}
+.combo-label{font-size:11px;color:#ffdf81;margin-top:8px;min-height:18px}
+.spark{position:absolute;left:50%;top:95px;width:7px;height:7px;border-radius:50%;background:#ffe58b;pointer-events:none;animation:spark .55s ease-out forwards}
+@keyframes spark{to{transform:translate(var(--dx),var(--dy)) scale(.1);opacity:0}}
 .coin-button:active .coin-face{filter:brightness(1.18)}
 .tap-hint{transition:color .15s}
 .coin-button{border:0;background:transparent;padding:0;cursor:pointer;touch-action:manipulation;filter:drop-shadow(0 13px 20px #ffb42c33);transition:transform .08s}
@@ -95,6 +101,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin:4px 
 <button class="coin-button" id="coinButton" aria-label="جمع کردن سکه"><div class="coin-face">₿</div></button>
 <div class="tap-hint">برای جمع‌کردن سکه، روی سکه بزن</div>
 <div class="power">✨ هر ضربه <b id="powerText">۱</b> سکه</div>
+<div class="combo-label" id="comboLabel">۱۰ ضربه سریع بزن و جایزه کمبو بگیر!</div>
 </div>
 <div class="grid2">
 <button class="action" id="dailyButton">🎁 دریافت جایزه روزانه</button>
@@ -146,7 +153,17 @@ header{display:flex;align-items:center;justify-content:space-between;margin:4px 
 <div style="text-align:left"><b id="shopLevel" style="color:var(--gold)">۱</b><div class="task-desc">سطح فعلی</div></div>
 </div>
 </div>
-<div class="notice">قیمت ارتقا و امتیازها در این نسخه نمایشی هستند؛ هنوز خرید یا پرداخت واقعی وجود ندارد.</div>
+<div class="section-title">🎨 ظاهر سکه</div>
+<div class="panel">
+ <div class="row"><div class="task"><div class="task-icon">🟢</div><div><div class="task-name">سکه زمردی</div><div class="task-desc">ظاهر سبز درخشان</div><div class="upgrade-price">۲۵۰ سکه</div></div></div><button class="mini" id="skinEmerald">بازکردن</button></div>
+</div>
+<div class="panel">
+ <div class="row"><div class="task"><div class="task-icon">🔴</div><div><div class="task-name">سکه یاقوتی</div><div class="task-desc">ظاهر قرمز ویژه</div><div class="upgrade-price">۵۰۰ سکه</div></div></div><button class="mini" id="skinRuby">بازکردن</button></div>
+</div>
+<div class="panel">
+ <div class="row"><div class="task"><div class="task-icon">⚪</div><div><div class="task-name">سکه نقره‌ای</div><div class="task-desc">ظاهر نقره‌ای کلاسیک</div><div class="upgrade-price">۱۰۰۰ سکه</div></div></div><button class="mini" id="skinSilver">بازکردن</button></div>
+</div>
+<div class="notice">پوسته‌ها و امتیازها فقط نمایشی و محلی‌اند؛ هنوز خرید یا پرداخت واقعی وجود ندارد.</div>
 </section>
 </main>
 </div>
@@ -166,6 +183,9 @@ let claimed=localStorage.getItem('daily')||'';
 let taskClaimed=localStorage.getItem('cr_tap_task')||'';
 let soundOn=localStorage.getItem('cr_sound')==='1';
 let audioContext=null;
+let combo=0,comboTimer=null;
+let activeSkin=localStorage.getItem('cr_skin')||'gold';
+let unlockedSkins=JSON.parse(localStorage.getItem('cr_skins')||'["gold"]');
 function playCoinSound(){
  if(!soundOn)return;
  try{
@@ -222,9 +242,16 @@ function render(){
  $('upgradePrice').textContent='هزینه: '+(power*100).toLocaleString('en-US')+' سکه';
  $('buyUpgrade').disabled=score<power*100;
  $('soundToggle').textContent=soundOn?'🔊 صدای بازی: روشن':'🔇 صدای بازی: خاموش';
+ const face=document.querySelector('.coin-face');face.className='coin-face'+(activeSkin==='gold'?'':' skin-'+activeSkin);
+ const skinInfo={emerald:{price:250,button:'skinEmerald',name:'زمردی'},ruby:{price:500,button:'skinRuby',name:'یاقوتی'},silver:{price:1000,button:'skinSilver',name:'نقره‌ای'}};
+ Object.keys(skinInfo).forEach(k=>{const b=$(skinInfo[k].button);const owned=unlockedSkins.includes(k);b.disabled=!owned&&score<skinInfo[k].price;b.textContent=activeSkin===k?'فعال':owned?'انتخاب':'بازکردن'});
 }
 function tap(){
- score+=power;taps++;save();
+ score+=power;taps++;combo++;clearTimeout(comboTimer);comboTimer=setTimeout(()=>{combo=0;$('comboLabel').textContent='۱۰ ضربه سریع بزن و جایزه کمبو بگیر!'},1800);
+ if(combo>=10){score+=25;combo=0;toast('کمبو عالی! ۲۵ سکه جایزه گرفتی 🔥')}
+ $('comboLabel').textContent=combo>0?'کمبو: '+combo+' / ۱۰':'۱۰ ضربه سریع بزن و جایزه کمبو بگیر!';
+ const area=$('playPage').querySelector('.coin-area');for(let i=0;i<7;i++){const p=document.createElement('i');p.className='spark';p.style.setProperty('--dx',Math.round(Math.cos(i*Math.PI*2/7)*75)+'px');p.style.setProperty('--dy',Math.round(Math.sin(i*Math.PI*2/7)*75)+'px');area.appendChild(p);setTimeout(()=>p.remove(),600)}
+ save();
  playCoinSound();
  const el=$('coinButton');
  el.animate([{transform:'scale(1) rotate(0deg)'},{transform:'scale(.93) rotate(-3deg)'},{transform:'scale(1.04) rotate(2deg)'},{transform:'scale(1) rotate(0deg)'}],{duration:190,easing:'ease-out'});
@@ -259,6 +286,10 @@ $('tapClaim').addEventListener('click',claimTap);
 ['100','500','score'].forEach(id=>$('ach'+(id==='score'?'Score':id)+'Claim').addEventListener('click',()=>claimAchievement(id)));
 
 $('buyUpgrade').addEventListener('click',upgrade);
+function useSkin(name){const prices={emerald:250,ruby:500,silver:1000};if(!unlockedSkins.includes(name)){if(score<prices[name]){toast('سکه کافی نداری');return}score-=prices[name];unlockedSkins.push(name);localStorage.setItem('cr_skins',JSON.stringify(unlockedSkins))}activeSkin=name;localStorage.setItem('cr_skin',name);render();toast('پوسته سکه تغییر کرد! 🎨')}
+$('skinEmerald').addEventListener('click',()=>useSkin('emerald'));
+$('skinRuby').addEventListener('click',()=>useSkin('ruby'));
+$('skinSilver').addEventListener('click',()=>useSkin('silver'));
 $('shareButton').addEventListener('click',share);
 $('soundToggle').addEventListener('click',()=>{soundOn=!soundOn;localStorage.setItem('cr_sound',soundOn?'1':'0');render();if(soundOn){playCoinSound();toast('صدای بازی روشن شد')}else toast('صدای بازی خاموش شد')});
 document.querySelectorAll('.nav button').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));button.classList.add('active');$(button.dataset.page).classList.add('active')}));
