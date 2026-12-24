@@ -25,7 +25,12 @@ header{display:flex;align-items:center;justify-content:space-between;margin:4px 
 .stat{background:#0b1428a8;border:1px solid var(--line);border-radius:15px;padding:11px 8px}
 .stat strong{display:block;color:#fff;font-size:17px;margin-bottom:4px}
 .stat span{font-size:10px;color:var(--muted)}
-.coin-area{padding:21px 0 16px;text-align:center}
+.coin-area{padding:21px 0 16px;text-align:center;position:relative}
+.coin-float{position:absolute;left:50%;top:38px;z-index:3;pointer-events:none;color:#ffe58b;font-weight:900;font-size:23px;text-shadow:0 2px 12px #ffad32aa;animation:coinFloat .75s ease-out forwards}
+@keyframes coinFloat{0%{opacity:0;transform:translate(-50%,8px) scale(.7)}18%{opacity:1;transform:translate(-50%,0) scale(1.15)}100%{opacity:0;transform:translate(-50%,-68px) scale(.9)}}
+.coin-face{transition:filter .12s}
+.coin-button:active .coin-face{filter:brightness(1.18)}
+.tap-hint{transition:color .15s}
 .coin-button{border:0;background:transparent;padding:0;cursor:pointer;touch-action:manipulation;filter:drop-shadow(0 13px 20px #ffb42c33);transition:transform .08s}
 .coin-button:active{transform:scale(.92)}
 .coin-face{width:178px;height:178px;border-radius:50%;display:grid;place-items:center;margin:auto;background:radial-gradient(circle at 34% 26%,#fff5b4 0%,#ffd85b 22%,#f6a91e 62%,#bd6810 100%);border:8px solid #ffdc72;box-shadow:inset 0 0 0 5px #f4a51e,inset 0 0 22px #9c4c08,0 0 0 10px #ffc84a12,0 15px 40px #0007;color:#9b570b;font-size:91px;text-shadow:0 3px 1px #fff5a2;user-select:none}
@@ -161,7 +166,13 @@ function render(){
  $('upgradePrice').textContent='هزینه: '+(power*100).toLocaleString('en-US')+' سکه';
  $('buyUpgrade').disabled=score<power*100;
 }
-function tap(){score+=power;taps++;save();const el=$('coinButton');el.animate([{transform:'scale(1)'},{transform:'scale(.94)'},{transform:'scale(1)'}],{duration:130});}
+function tap(){
+ score+=power;taps++;save();
+ const el=$('coinButton');
+ el.animate([{transform:'scale(1) rotate(0deg)'},{transform:'scale(.93) rotate(-3deg)'},{transform:'scale(1.04) rotate(2deg)'},{transform:'scale(1) rotate(0deg)'}],{duration:190,easing:'ease-out'});
+ const pop=document.createElement('span');pop.className='coin-float';pop.textContent='+'+power+' 🪙';$('playPage').querySelector('.coin-area').appendChild(pop);setTimeout(()=>pop.remove(),800);
+ if(navigator.vibrate)navigator.vibrate(12);
+}
 function daily(){if(localStorage.getItem('daily')===today()){toast('جایزه امروز را قبلاً گرفتی!');return}score+=100;localStorage.setItem('daily',today());save();toast('۱۰۰ سکه جایزه گرفتی!')}
 function claimTap(){if(taps%1000000<50||localStorage.getItem('cr_tap_task')===today()){toast('هنوز مأموریت کامل نشده');return}score+=50;localStorage.setItem('cr_tap_task',today());save();toast('۵۰ سکه مأموریت دریافت شد!')}
 function upgrade(){const cost=power*100;if(score<cost){toast('سکه کافی نداری');return}score-=cost;power++;save();toast('قدرت ضربه ارتقا پیدا کرد!')}
