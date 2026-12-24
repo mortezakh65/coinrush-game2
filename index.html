@@ -194,14 +194,14 @@ function playCoinSound(){
   audioContext=audioContext||new AudioCtx();
   if(audioContext.state==='suspended')audioContext.resume();
   const now=audioContext.currentTime;
-  // صدای اختصاصی سکه: ضربه فلزی کوتاه + زنگ درخشان
-  [[1046.5,.16,.12,'triangle',0],[1568,.22,.075,'sine',.018],[2093,.28,.045,'sine',.035],[784,.11,.035,'triangle',.012]].forEach(([freq,duration,volume,type,delay])=>{
+  // صدای سکه: تقه‌ی فلزی کوتاه با دو زنگ ریز و درخشان
+  [[1320,.12,.11,'triangle',0],[1980,.19,.075,'sine',.012],[2640,.24,.045,'sine',.022],[990,.10,.035,'triangle',.006]].forEach(([freq,duration,volume,type,delay])=>{
    const osc=audioContext.createOscillator(),gain=audioContext.createGain();
    osc.type=type;
    osc.frequency.setValueAtTime(freq,now+delay);
-   osc.frequency.exponentialRampToValueAtTime(Math.max(180,freq*.72),now+delay+duration);
+   osc.frequency.exponentialRampToValueAtTime(freq*.78,now+delay+duration);
    gain.gain.setValueAtTime(.0001,now+delay);
-   gain.gain.exponentialRampToValueAtTime(volume,now+delay+.006);
+   gain.gain.exponentialRampToValueAtTime(volume,now+delay+.004);
    gain.gain.exponentialRampToValueAtTime(.0001,now+delay+duration);
    osc.connect(gain);gain.connect(audioContext.destination);
    osc.start(now+delay);osc.stop(now+delay+duration+.01);
