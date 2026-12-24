@@ -21,6 +21,11 @@ header{display:flex;align-items:center;justify-content:space-between;margin:4px 
 .eyebrow{font-size:12px;color:#bac7dc}
 .balance{font-size:37px;font-weight:900;color:var(--gold);margin:7px 0 2px;text-shadow:0 0 22px #ffcf5b44;direction:ltr}
 .balance-label{font-size:11px;color:var(--muted)}
+.level-progress-wrap{margin:14px 2px 0;text-align:right}
+.level-progress-label{display:flex;justify-content:space-between;gap:8px;font-size:10px;color:#b9c7dc;margin-bottom:7px}
+.level-progress-label b{color:var(--gold);direction:ltr}
+.level-progress{height:8px;background:#0a1428;border:1px solid #ffffff12;border-radius:99px;overflow:hidden}
+.level-progress i{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#f49b20,#ffe58b);box-shadow:0 0 12px #ffc44d88;transition:width .25s ease}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:17px}
 .stat{background:#0b1428a8;border:1px solid var(--line);border-radius:15px;padding:11px 8px}
 .stat strong{display:block;color:#fff;font-size:17px;margin-bottom:4px}
@@ -76,6 +81,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin:4px 
 <div class="eyebrow">موجودی کیف سکه تو</div>
 <div class="balance" id="score">0</div>
 <div class="balance-label">COIN</div>
+<div class="level-progress-wrap"><div class="level-progress-label"><span>پیشرفت تا سطح بعدی</span><b id="levelProgressText">0 / 1000</b></div><div class="level-progress"><i id="levelProgressBar"></i></div></div>
 <div class="stats">
 <div class="stat"><strong id="tapPower">+1</strong><span>سکه در هر ضربه</span></div>
 <div class="stat"><strong id="tapCount">0</strong><span>تعداد ضربه‌ها</span></div>
@@ -153,6 +159,10 @@ function render(){
  $('powerText').textContent=power.toLocaleString('fa-IR');
  $('levelPill').textContent='سطح '+level.toLocaleString('fa-IR');
  $('shopLevel').textContent=level.toLocaleString('fa-IR');
+ const levelStart=(level-1)*1000;
+ const levelProgress=score-levelStart;
+ $('levelProgressText').textContent=levelProgress.toLocaleString('fa-IR')+' / ۱۰۰۰';
+ $('levelProgressBar').style.width=(levelProgress/1000*100)+'%';
  const done=Math.min(50,taps%1000000);
  $('tapProgress').style.width=(done/50*100)+'%';
  const taskDone=localStorage.getItem('cr_tap_task')===today();
