@@ -2,68 +2,175 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CoinRush</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090f20">
+<title>CoinRush | بازی جمع‌آوری سکه</title>
 <style>
-body {
-  background: #101629;
-  color: white;
-  font-family: sans-serif;
-  text-align: center;
-  padding: 25px;
-}
-h1 { color: #ffd43b; }
-.coin {
-  font-size: 110px;
-  margin: 35px;
-  cursor: pointer;
-  user-select: none;
-}
-.score {
-  font-size: 30px;
-  color: #ffd43b;
-}
-button {
-  background: #ffd43b;
-  border: none;
-  padding: 14px 25px;
-  border-radius: 12px;
-  font-size: 17px;
-  margin: 8px;
-}
+:root{--bg:#080e1e;--panel:#111b31;--panel2:#17243d;--gold:#ffd45a;--gold2:#ffad32;--muted:#91a0ba;--green:#57dfad;--line:rgba(255,255,255,.09)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#24385d 0%,#101b33 38%,var(--bg) 78%);color:#f5f7ff;font-family:Tahoma,Arial,sans-serif;padding:18px 14px calc(92px + env(safe-area-inset-bottom));}
+.app{width:min(100%,480px);margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 20px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:21px;letter-spacing:.3px}
+.logo{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#ffe88a,#e99a19);box-shadow:0 6px 22px #ffb52b44;font-size:25px}
+.pill{background:#1b2942;border:1px solid var(--line);border-radius:999px;padding:8px 12px;color:#cbd6e9;font-size:11px}
+.hero{background:linear-gradient(145deg,rgba(33,51,83,.96),rgba(15,25,46,.98));border:1px solid rgba(255,218,120,.16);border-radius:25px;padding:19px 18px 17px;text-align:center;box-shadow:0 18px 45px #0005;overflow:hidden;position:relative}
+.eyebrow{font-size:12px;color:#bac7dc}
+.balance{font-size:37px;font-weight:900;color:var(--gold);margin:7px 0 2px;text-shadow:0 0 22px #ffcf5b44;direction:ltr}
+.balance-label{font-size:11px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:17px}
+.stat{background:#0b1428a8;border:1px solid var(--line);border-radius:15px;padding:11px 8px}
+.stat strong{display:block;color:#fff;font-size:17px;margin-bottom:4px}
+.stat span{font-size:10px;color:var(--muted)}
+.coin-area{padding:21px 0 16px;text-align:center}
+.coin-button{border:0;background:transparent;padding:0;cursor:pointer;touch-action:manipulation;filter:drop-shadow(0 13px 20px #ffb42c33);transition:transform .08s}
+.coin-button:active{transform:scale(.92)}
+.coin-face{width:178px;height:178px;border-radius:50%;display:grid;place-items:center;margin:auto;background:radial-gradient(circle at 34% 26%,#fff5b4 0%,#ffd85b 22%,#f6a91e 62%,#bd6810 100%);border:8px solid #ffdc72;box-shadow:inset 0 0 0 5px #f4a51e,inset 0 0 22px #9c4c08,0 0 0 10px #ffc84a12,0 15px 40px #0007;color:#9b570b;font-size:91px;text-shadow:0 3px 1px #fff5a2;user-select:none}
+.tap-hint{font-size:12px;color:#aab8cf;margin-top:13px}
+.power{display:flex;justify-content:center;align-items:center;gap:7px;margin-top:9px;font-size:12px;color:var(--gold)}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:20px 2px 11px;font-size:15px;font-weight:800}
+.section-title small{font-size:11px;color:var(--muted);font-weight:400}
+.panel{background:linear-gradient(145deg,var(--panel),#0e172a);border:1px solid var(--line);border-radius:19px;padding:14px;margin-bottom:12px}
+.action{width:100%;border:0;border-radius:14px;padding:14px 12px;font-family:inherit;font-weight:800;font-size:13px;color:#342000;background:linear-gradient(100deg,#ffe58b,#ffb52f);box-shadow:0 6px 18px #ffb52b22;cursor:pointer}
+.action:disabled{opacity:.45;cursor:not-allowed}
+.secondary{background:#1a2a46;color:#e8efff;border:1px solid var(--line);box-shadow:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.task{display:flex;align-items:center;gap:11px}
+.task-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#23314c;font-size:21px;flex-shrink:0}
+.task-name{font-weight:700;font-size:13px}
+.task-desc{font-size:10px;color:var(--muted);margin-top:5px}
+.reward{font-size:11px;color:var(--gold);white-space:nowrap;margin-top:5px}
+.progress{height:6px;border-radius:99px;background:#293650;margin-top:9px;overflow:hidden}
+.progress>i{display:block;height:100%;background:linear-gradient(90deg,#ffad32,#ffe58b);border-radius:99px;width:0%}
+.task-side{min-width:88px;text-align:left}
+.mini{border:0;border-radius:10px;padding:9px 10px;font-family:inherit;font-size:11px;font-weight:800;background:#ffca52;color:#392500}
+.mini:disabled{background:#27344a;color:#7f8da5}
+.upgrade-price{font-size:11px;color:var(--gold);margin-top:5px}
+.nav{position:fixed;bottom:0;left:0;right:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#0a1223ed;backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5}
+.nav-inner{width:min(100%,480px);display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.nav button{background:transparent;border:0;color:#91a0ba;font-family:inherit;font-size:11px;padding:8px 4px;border-radius:12px}
+.nav button.active{background:#1b2b48;color:var(--gold)}
+.page{display:none}.page.active{display:block}
+.notice{font-size:10px;line-height:1.9;color:#9aa9c1;text-align:center;margin:15px 8px}
+.toast{position:fixed;top:18px;left:50%;transform:translate(-50%,-20px);opacity:0;pointer-events:none;background:#203451;border:1px solid #526989;color:#fff;padding:11px 16px;border-radius:12px;font-size:12px;z-index:10;transition:.2s;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:360px){.coin-face{width:155px;height:155px;font-size:78px}.balance{font-size:32px}}
 </style>
 </head>
 <body>
-<h1>🪙 CoinRush</h1>
-<p>به بازی خوش آمدی!</p>
-<div class="score">سکه‌ها: <span id="score">0</span></div>
-<div class="coin" onclick="tapCoin()">🪙</div>
-<button onclick="daily()">🎁 پاداش روزانه</button>
+<div class="app">
+<header><div class="brand"><div class="logo">🪙</div><div>CoinRush <span style="color:var(--gold)">•</span></div></div><div class="pill" id="levelPill">سطح ۱</div></header>
+
+<main>
+<section class="page active" id="playPage">
+<div class="hero">
+<div class="eyebrow">موجودی کیف سکه تو</div>
+<div class="balance" id="score">0</div>
+<div class="balance-label">COIN</div>
+<div class="stats">
+<div class="stat"><strong id="tapPower">+1</strong><span>سکه در هر ضربه</span></div>
+<div class="stat"><strong id="tapCount">0</strong><span>تعداد ضربه‌ها</span></div>
+</div>
+</div>
+<div class="coin-area">
+<button class="coin-button" id="coinButton" aria-label="جمع کردن سکه"><div class="coin-face">₿</div></button>
+<div class="tap-hint">برای جمع‌کردن سکه، روی سکه بزن</div>
+<div class="power">✨ هر ضربه <b id="powerText">۱</b> سکه</div>
+</div>
+<div class="grid2">
+<button class="action" id="dailyButton">🎁 دریافت جایزه روزانه</button>
+<button class="action secondary" id="shareButton">👥 دعوت دوستان</button>
+</div>
+<div class="notice">سکه‌های این نسخه آزمایشی فقط در همین مرورگر ذخیره می‌شوند و هنوز ارزش نقدی یا قابلیت برداشت ندارند.</div>
+</section>
+
+<section class="page" id="tasksPage">
+<div class="section-title">🎯 مأموریت‌های تو <small>هر روز قابل انجام</small></div>
+<div class="panel">
+<div class="row">
+<div class="task"><div class="task-icon">👆</div><div><div class="task-name">ضربه‌زن حرفه‌ای</div><div class="task-desc">امروز ۵۰ بار روی سکه بزن</div><div class="progress"><i id="tapProgress"></i></div></div></div>
+<div class="task-side"><div class="reward">+50 🪙</div><button class="mini" id="tapClaim" disabled>۰ / ۵۰</button></div>
+</div>
+</div>
+<div class="panel">
+<div class="row">
+<div class="task"><div class="task-icon">🎁</div><div><div class="task-name">ورود روزانه</div><div class="task-desc">جایزه روزانه‌ات را دریافت کن</div></div></div>
+<div class="task-side"><div class="reward">+100 🪙</div><button class="mini" id="dailyTaskClaim">دریافت</button></div>
+</div>
+</div>
+<div class="notice">مأموریت‌ها فعلاً آزمایشی و محلی هستند. پس از راه‌اندازی سرور، پیشرفت کاربران به‌صورت امن ثبت خواهد شد.</div>
+</section>
+
+<section class="page" id="shopPage">
+<div class="section-title">🛒 فروشگاه ارتقا <small>قدرت ضربه‌ات را بیشتر کن</small></div>
+<div class="panel">
+<div class="row">
+<div class="task"><div class="task-icon">⚡</div><div><div class="task-name">قدرت ضربه +۱</div><div class="task-desc">با هر ضربه یک سکه بیشتر بگیر</div><div class="upgrade-price" id="upgradePrice">هزینه: 100 سکه</div></div></div>
+<button class="mini" id="buyUpgrade">خرید</button>
+</div>
+</div>
+<div class="panel">
+<div class="row">
+<div class="task"><div class="task-icon">🏆</div><div><div class="task-name">سطح بازیکن</div><div class="task-desc">با جمع‌آوری سکه سطح خودت را بالا ببر</div></div></div>
+<div style="text-align:left"><b id="shopLevel" style="color:var(--gold)">۱</b><div class="task-desc">سطح فعلی</div></div>
+</div>
+</div>
+<div class="notice">قیمت ارتقا و امتیازها در این نسخه نمایشی هستند؛ هنوز خرید یا پرداخت واقعی وجود ندارد.</div>
+</section>
+</main>
+</div>
+<nav class="nav"><div class="nav-inner">
+<button class="active" data-page="playPage">🪙<br>بازی</button>
+<button data-page="tasksPage">🎯<br>مأموریت‌ها</button>
+<button data-page="shopPage">🛒<br>فروشگاه</button>
+</div></nav>
+<div class="toast" id="toast"></div>
 <script>
-let score = Number(localStorage.getItem("score")) || 0;
-document.getElementById("score").innerText = score;
-
-function tapCoin() {
-  score++;
-  save();
+const $=id=>document.getElementById(id);
+let score=Math.max(0,Number(localStorage.getItem('score'))||0);
+let taps=Math.max(0,Number(localStorage.getItem('cr_taps'))||0);
+let power=Math.max(1,Number(localStorage.getItem('cr_power'))||1);
+let level=Math.max(1,Math.floor(score/1000)+1);
+let claimed=localStorage.getItem('daily')||'';
+let taskClaimed=localStorage.getItem('cr_tap_task')||'';
+const today=()=>new Date().toDateString();
+function toast(message){$('toast').textContent=message;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1900)}
+function save(){localStorage.setItem('score',String(score));localStorage.setItem('cr_taps',String(taps));localStorage.setItem('cr_power',String(power));render()}
+function render(){
+ level=Math.floor(score/1000)+1;
+ $('score').textContent=score.toLocaleString('en-US');
+ $('tapCount').textContent=taps.toLocaleString('en-US');
+ $('tapPower').textContent='+'+power;
+ $('powerText').textContent=power.toLocaleString('fa-IR');
+ $('levelPill').textContent='سطح '+level.toLocaleString('fa-IR');
+ $('shopLevel').textContent=level.toLocaleString('fa-IR');
+ const done=Math.min(50,taps%1000000);
+ $('tapProgress').style.width=(done/50*100)+'%';
+ const taskDone=localStorage.getItem('cr_tap_task')===today();
+ $('tapClaim').disabled=done<50||taskDone;
+ $('tapClaim').textContent=taskDone?'انجام شد':done.toLocaleString('fa-IR')+' / ۵۰';
+ const dailyDone=localStorage.getItem('daily')===today();
+ $('dailyButton').disabled=dailyDone;
+ $('dailyButton').textContent=dailyDone?'✅ جایزه امروز دریافت شد':'🎁 دریافت جایزه روزانه';
+ $('dailyTaskClaim').disabled=dailyDone;
+ $('dailyTaskClaim').textContent=dailyDone?'دریافت شد':'دریافت';
+ $('upgradePrice').textContent='هزینه: '+(power*100).toLocaleString('en-US')+' سکه';
+ $('buyUpgrade').disabled=score<power*100;
 }
-
-function daily() {
-  let today = new Date().toDateString();
-  if(localStorage.getItem("daily") === today) {
-    alert("پاداش امروز را قبلاً گرفتی!");
-    return;
-  }
-  score += 100;
-  localStorage.setItem("daily", today);
-  save();
-  alert("100 سکه جایزه گرفتی!");
-}
-
-function save() {
-  localStorage.setItem("score", score);
-  document.getElementById("score").innerText = score;
-}
+function tap(){score+=power;taps++;save();const el=$('coinButton');el.animate([{transform:'scale(1)'},{transform:'scale(.94)'},{transform:'scale(1)'}],{duration:130});}
+function daily(){if(localStorage.getItem('daily')===today()){toast('جایزه امروز را قبلاً گرفتی!');return}score+=100;localStorage.setItem('daily',today());save();toast('۱۰۰ سکه جایزه گرفتی!')}
+function claimTap(){if(taps%1000000<50||localStorage.getItem('cr_tap_task')===today()){toast('هنوز مأموریت کامل نشده');return}score+=50;localStorage.setItem('cr_tap_task',today());save();toast('۵۰ سکه مأموریت دریافت شد!')}
+function upgrade(){const cost=power*100;if(score<cost){toast('سکه کافی نداری');return}score-=cost;power++;save();toast('قدرت ضربه ارتقا پیدا کرد!')}
+function share(){const url='https://t.me/ICoinRushbot';const text='بیا در CoinRush بازی کنیم!';if(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.openTelegramLink){window.Telegram.WebApp.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(text))}else if(navigator.share){navigator.share({title:'CoinRush',text,url}).catch(()=>{})}else{navigator.clipboard?.writeText(url).then(()=>toast('لینک ربات کپی شد')).catch(()=>toast(url))}}
+$('coinButton').addEventListener('click',tap);
+$('dailyButton').addEventListener('click',daily);
+$('dailyTaskClaim').addEventListener('click',daily);
+$('tapClaim').addEventListener('click',claimTap);
+$('buyUpgrade').addEventListener('click',upgrade);
+$('shareButton').addEventListener('click',share);
+document.querySelectorAll('.nav button').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));button.classList.add('active');$(button.dataset.page).classList.add('active')}));
+render();
 </script>
 </body>
 </html>
