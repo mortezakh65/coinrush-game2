@@ -116,6 +116,16 @@ header{display:flex;align-items:center;justify-content:space-between;margin:4px 
 <div class="task-side"><div class="reward">+100 🪙</div><button class="mini" id="dailyTaskClaim">دریافت</button></div>
 </div>
 </div>
+<div class="section-title">🏅 دستاوردها <small>جایزه‌های یک‌باره</small></div>
+<div class="panel">
+ <div class="row"><div class="task"><div class="task-icon">🥉</div><div><div class="task-name">شروع قدرتمند</div><div class="task-desc">۱۰۰ بار ضربه بزن</div><div class="progress"><i id="ach100Progress"></i></div></div></div><div class="task-side"><div class="reward">+25 🪙</div><button class="mini" id="ach100Claim">۰ / ۱۰۰</button></div></div>
+</div>
+<div class="panel">
+ <div class="row"><div class="task"><div class="task-icon">🥈</div><div><div class="task-name">سکه‌جمع‌کن</div><div class="task-desc">۵۰۰ بار ضربه بزن</div><div class="progress"><i id="ach500Progress"></i></div></div></div><div class="task-side"><div class="reward">+100 🪙</div><button class="mini" id="ach500Claim">۰ / ۵۰۰</button></div></div>
+</div>
+<div class="panel">
+ <div class="row"><div class="task"><div class="task-icon">🥇</div><div><div class="task-name">ثروتمند مجازی</div><div class="task-desc">به موجودی ۱۰۰۰ سکه برس</div><div class="progress"><i id="achScoreProgress"></i></div></div></div><div class="task-side"><div class="reward">+200 🪙</div><button class="mini" id="achScoreClaim">۰ / ۱۰۰۰</button></div></div>
+</div>
 <div class="notice">مأموریت‌ها فعلاً آزمایشی و محلی هستند. پس از راه‌اندازی سرور، پیشرفت کاربران به‌صورت امن ثبت خواهد شد.</div>
 </section>
 
@@ -173,6 +183,13 @@ function render(){
  const taskDone=localStorage.getItem('cr_tap_task')===today();
  $('tapClaim').disabled=done<50||taskDone;
  $('tapClaim').textContent=taskDone?'انجام شد':done.toLocaleString('fa-IR')+' / ۵۰';
+ const achievements=[{id:'100',goal:100,value:taps,reward:25,progress:'ach100Progress',button:'ach100Claim'},{id:'500',goal:500,value:taps,reward:100,progress:'ach500Progress',button:'ach500Claim'},{id:'score',goal:1000,value:score,reward:200,progress:'achScoreProgress',button:'achScoreClaim'}];
+ achievements.forEach(a=>{
+  const claimed=localStorage.getItem('cr_achievement_'+a.id)==='1';
+  $(a.progress).style.width=(Math.min(100,a.value/a.goal*100))+'%';
+  const b=$(a.button);b.disabled=claimed||a.value<a.goal;
+  b.textContent=claimed?'دریافت شد':Math.min(a.value,a.goal).toLocaleString('fa-IR')+' / '+a.goal.toLocaleString('fa-IR');
+ });
  const dailyDone=localStorage.getItem('daily')===today();
  const streak=Number(localStorage.getItem('cr_daily_streak'))||0;
  const lastDaily=localStorage.getItem('cr_last_daily')||'';
@@ -207,12 +224,20 @@ function daily(){
  save();toast('جایزه ورود: '+reward+' سکه! 🔥')
 }
 function claimTap(){if(taps%1000000<50||localStorage.getItem('cr_tap_task')===today()){toast('هنوز مأموریت کامل نشده');return}score+=50;localStorage.setItem('cr_tap_task',today());save();toast('۵۰ سکه مأموریت دریافت شد!')}
+function claimAchievement(id){
+ const data={100:{goal:100,value:taps,reward:25},500:{goal:500,value:taps,reward:100},score:{goal:1000,value:score,reward:200}}[id];
+ const key='cr_achievement_'+id;
+ if(localStorage.getItem(key)==='1'||data.value<data.goal){toast('این دستاورد هنوز کامل نشده');return}
+ score+=data.reward;localStorage.setItem(key,'1');save();toast('جایزه دستاورد: '+data.reward+' سکه 🏅');
+}
 function upgrade(){const cost=power*100;if(score<cost){toast('سکه کافی نداری');return}score-=cost;power++;save();toast('قدرت ضربه ارتقا پیدا کرد!')}
 function share(){const url='https://t.me/ICoinRushbot';const text='بیا در CoinRush بازی کنیم!';if(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.openTelegramLink){window.Telegram.WebApp.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(text))}else if(navigator.share){navigator.share({title:'CoinRush',text,url}).catch(()=>{})}else{navigator.clipboard?.writeText(url).then(()=>toast('لینک ربات کپی شد')).catch(()=>toast(url))}}
 $('coinButton').addEventListener('click',tap);
 $('dailyButton').addEventListener('click',daily);
 $('dailyTaskClaim').addEventListener('click',daily);
 $('tapClaim').addEventListener('click',claimTap);
+['100','500','score'].forEach(id=>$('ach'+(id==='score'?'Score':id)+'Claim').addEventListener('click',()=>claimAchievement(id)));
+
 $('buyUpgrade').addEventListener('click',upgrade);
 $('shareButton').addEventListener('click',share);
 document.querySelectorAll('.nav button').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));button.classList.add('active');$(button.dataset.page).classList.add('active')}));
