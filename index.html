@@ -50,6 +50,8 @@ header{display:flex;align-items:center;justify-content:space-between;margin:4px 
 .action:disabled{opacity:.45;cursor:not-allowed}
 .secondary{background:#1a2a46;color:#e8efff;border:1px solid var(--line);box-shadow:none}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sound-setting{margin-top:10px}
+
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .task{display:flex;align-items:center;gap:11px}
 .task-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#23314c;font-size:21px;flex-shrink:0}
@@ -98,6 +100,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin:4px 
 <button class="action" id="dailyButton">🎁 دریافت جایزه روزانه</button>
 <button class="action secondary" id="shareButton">👥 دعوت دوستان</button>
 </div>
+<div class="sound-setting"><button class="action secondary" id="soundToggle">🔇 صدای بازی: خاموش</button></div>
 <div class="panel streak-panel"><div class="row"><div class="task"><div class="task-icon">🔥</div><div><div class="task-name">زنجیره ورود روزانه</div><div class="task-desc">هر روز وارد شو تا جایزه‌ات بیشتر بشه</div></div></div><div class="task-side"><div class="reward" id="streakReward">جایزه بعدی: ۱۰۰ 🪙</div><b id="streakCount" style="color:var(--gold);font-size:13px">۰ روز پیاپی</b></div></div></div>
 <div class="notice">سکه‌های این نسخه آزمایشی فقط در همین مرورگر ذخیره می‌شوند و هنوز ارزش نقدی یا قابلیت برداشت ندارند.</div>
 </section>
@@ -161,6 +164,21 @@ let power=Math.max(1,Number(localStorage.getItem('cr_power'))||1);
 let level=Math.max(1,Math.floor(score/1000)+1);
 let claimed=localStorage.getItem('daily')||'';
 let taskClaimed=localStorage.getItem('cr_tap_task')||'';
+let soundOn=localStorage.getItem('cr_sound')==='1';
+let audioContext=null;
+function playCoinSound(){
+ if(!soundOn)return;
+ try{
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtx)return;
+  audioContext=audioContext||new AudioCtx();
+  if(audioContext.state==='suspended')audioContext.resume();
+  const osc=audioContext.createOscillator(),gain=audioContext.createGain();
+  osc.type='sine';osc.frequency.setValueAtTime(880,audioContext.currentTime);osc.frequency.exponentialRampToValueAtTime(1320,audioContext.currentTime+.09);
+  gain.gain.setValueAtTime(.0001,audioContext.currentTime);gain.gain.exponentialRampToValueAtTime(.12,audioContext.currentTime+.012);gain.gain.exponentialRampToValueAtTime(.0001,audioContext.currentTime+.16);
+  osc.connect(gain);gain.connect(audioContext.destination);osc.start();osc.stop(audioContext.currentTime+.17);
+ }catch(e){}
+}
 const today=()=>new Date().toDateString();
 const dateKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const yesterdayKey=()=>{const d=new Date();d.setDate(d.getDate()-1);return dateKey(d)};
@@ -203,9 +221,11 @@ function render(){
  $('dailyTaskClaim').textContent=dailyDone?'دریافت شد':'دریافت';
  $('upgradePrice').textContent='هزینه: '+(power*100).toLocaleString('en-US')+' سکه';
  $('buyUpgrade').disabled=score<power*100;
+ $('soundToggle').textContent=soundOn?'🔊 صدای بازی: روشن':'🔇 صدای بازی: خاموش';
 }
 function tap(){
  score+=power;taps++;save();
+ playCoinSound();
  const el=$('coinButton');
  el.animate([{transform:'scale(1) rotate(0deg)'},{transform:'scale(.93) rotate(-3deg)'},{transform:'scale(1.04) rotate(2deg)'},{transform:'scale(1) rotate(0deg)'}],{duration:190,easing:'ease-out'});
  const pop=document.createElement('span');pop.className='coin-float';pop.textContent='+'+power+' 🪙';$('playPage').querySelector('.coin-area').appendChild(pop);setTimeout(()=>pop.remove(),800);
@@ -240,6 +260,7 @@ $('tapClaim').addEventListener('click',claimTap);
 
 $('buyUpgrade').addEventListener('click',upgrade);
 $('shareButton').addEventListener('click',share);
+$('soundToggle').addEventListener('click',()=>{soundOn=!soundOn;localStorage.setItem('cr_sound',soundOn?'1':'0');render();if(soundOn){playCoinSound();toast('صدای بازی روشن شد')}else toast('صدای بازی خاموش شد')});
 document.querySelectorAll('.nav button').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));button.classList.add('active');$(button.dataset.page).classList.add('active')}));
 render();
 </script>
