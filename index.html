@@ -98,7 +98,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin:4px 
 </div>
 </div>
 <div class="coin-area">
-<button class="coin-button" id="coinButton" aria-label="جمع کردن سکه"><div class="coin-face">₿</div></button>
+<button class="coin-button" id="coinButton" aria-label="جمع کردن سکه"><div class="coin-face">🪙</div></button>
 <div class="tap-hint">برای جمع‌کردن سکه، روی سکه بزن</div>
 <div class="power">✨ هر ضربه <b id="powerText">۱</b> سکه</div>
 <div class="combo-label" id="comboLabel">۱۰ ضربه سریع بزن و جایزه کمبو بگیر!</div>
@@ -181,21 +181,29 @@ let power=Math.max(1,Number(localStorage.getItem('cr_power'))||1);
 let level=Math.max(1,Math.floor(score/1000)+1);
 let claimed=localStorage.getItem('daily')||'';
 let taskClaimed=localStorage.getItem('cr_tap_task')||'';
+let dailyTaps=localStorage.getItem('cr_tap_day')===dateKeySafe()?Math.max(0,Number(localStorage.getItem('cr_tap_day_count'))||0):0;
 let soundOn=localStorage.getItem('cr_sound')==='1';
 let audioContext=null;
 let combo=0,comboTimer=null;
+function dateKeySafe(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 let activeSkin=localStorage.getItem('cr_skin')||'gold';
 let unlockedSkins=JSON.parse(localStorage.getItem('cr_skins')||'["gold"]');
-const coinAudio=new Audio('./coin-drop.mp3');
-coinAudio.preload='auto';
-coinAudio.volume=0.78;
 function playCoinSound(){
  if(!soundOn)return;
  try{
-  coinAudio.pause();
-  coinAudio.currentTime=0;
-  const playback=coinAudio.play();
-  if(playback&&typeof playback.catch==='function')playback.catch(()=>{});
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtx)return;
+  if(!audioContext)audioContext=new AudioCtx();
+  if(audioContext.state==='suspended')audioContext.resume();
+  const now=audioContext.currentTime;
+  [[1320,0.12,0.095],[1980,0.075,0.13],[2640,0.035,0.17]].forEach(([freq,gain,duration],i)=>{
+   const osc=audioContext.createOscillator(),amp=audioContext.createGain();
+   osc.type=i===0?'sine':'triangle';osc.frequency.setValueAtTime(freq,now);
+   osc.frequency.exponentialRampToValueAtTime(freq*0.72,now+duration);
+   amp.gain.setValueAtTime(0.0001,now);amp.gain.exponentialRampToValueAtTime(gain,now+0.008);
+   amp.gain.exponentialRampToValueAtTime(0.0001,now+duration);
+   osc.connect(amp);amp.connect(audioContext.destination);osc.start(now);osc.stop(now+duration+0.015);
+  });
  }catch(e){}
 }
 const today=()=>new Date().toDateString();
@@ -215,7 +223,7 @@ function render(){
  const levelProgress=score-levelStart;
  $('levelProgressText').textContent=levelProgress.toLocaleString('fa-IR')+' / ۱۰۰۰';
  $('levelProgressBar').style.width=(levelProgress/1000*100)+'%';
- const done=Math.min(50,taps%1000000);
+ const done=Math.min(50,dailyTaps);
  $('tapProgress').style.width=(done/50*100)+'%';
  const taskDone=localStorage.getItem('cr_tap_task')===today();
  $('tapClaim').disabled=done<50||taskDone;
@@ -246,7 +254,7 @@ function render(){
  Object.keys(skinInfo).forEach(k=>{const b=$(skinInfo[k].button);const owned=unlockedSkins.includes(k);b.disabled=!owned&&score<skinInfo[k].price;b.textContent=activeSkin===k?'فعال':owned?'انتخاب':'بازکردن'});
 }
 function tap(){
- score+=power;taps++;combo++;clearTimeout(comboTimer);comboTimer=setTimeout(()=>{combo=0;$('comboLabel').textContent='۱۰ ضربه سریع بزن و جایزه کمبو بگیر!'},1800);
+ score+=power;taps++;dailyTaps++;localStorage.setItem('cr_tap_day',dateKey());localStorage.setItem('cr_tap_day_count',String(dailyTaps));combo++;clearTimeout(comboTimer);comboTimer=setTimeout(()=>{combo=0;$('comboLabel').textContent='۱۰ ضربه سریع بزن و جایزه کمبو بگیر!'},1800);
  if(combo>=10){score+=25;combo=0;toast('کمبو عالی! ۲۵ سکه جایزه گرفتی 🔥')}
  $('comboLabel').textContent=combo>0?'کمبو: '+combo+' / ۱۰':'۱۰ ضربه سریع بزن و جایزه کمبو بگیر!';
  const area=$('playPage').querySelector('.coin-area');for(let i=0;i<7;i++){const p=document.createElement('i');p.className='spark';p.style.setProperty('--dx',Math.round(Math.cos(i*Math.PI*2/7)*75)+'px');p.style.setProperty('--dy',Math.round(Math.sin(i*Math.PI*2/7)*75)+'px');area.appendChild(p);setTimeout(()=>p.remove(),600)}
@@ -269,7 +277,7 @@ function daily(){
  localStorage.setItem('daily',today());
  save();toast('جایزه ورود: '+reward+' سکه! 🔥')
 }
-function claimTap(){if(taps%1000000<50||localStorage.getItem('cr_tap_task')===today()){toast('هنوز مأموریت کامل نشده');return}score+=50;localStorage.setItem('cr_tap_task',today());save();toast('۵۰ سکه مأموریت دریافت شد!')}
+function claimTap(){if(dailyTaps<50||localStorage.getItem('cr_tap_task')===today()){toast('هنوز مأموریت کامل نشده');return}score+=50;localStorage.setItem('cr_tap_task',today());save();toast('۵۰ سکه مأموریت دریافت شد!')}
 function claimAchievement(id){
  const data={100:{goal:100,value:taps,reward:25},500:{goal:500,value:taps,reward:100},score:{goal:1000,value:score,reward:200}}[id];
  const key='cr_achievement_'+id;
