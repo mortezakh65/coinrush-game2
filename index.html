@@ -88,7 +88,7 @@ header{display:flex;align-items:center;justify-content:space-between;margin:4px 
 <main>
 <section class="page active" id="playPage">
 <div class="hero">
-<div class="eyebrow">موجودی کیف سکه تو</div>
+<div class="eyebrow" id="playerGreeting">موجودی کیف سکه تو</div>
 <div class="balance" id="score">0</div>
 <div class="balance-label">COIN</div>
 <div class="level-progress-wrap"><div class="level-progress-label"><span>پیشرفت تا سطح بعدی</span><b id="levelProgressText">0 / 1000</b></div><div class="level-progress"><i id="levelProgressBar"></i></div></div>
@@ -173,7 +173,23 @@ header{display:flex;align-items:center;justify-content:space-between;margin:4px 
 <button data-page="shopPage">🛒<br>فروشگاه</button>
 </div></nav>
 <div class="toast" id="toast"></div>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
+// اتصال اولیه به Telegram Mini App: نام کاربر فقط برای نمایش است.
+// برای حساب امن و ذخیره سکه‌ها، سرور باید initData خام را جداگانه اعتبارسنجی کند.
+(function initTelegramMiniApp(){
+ const tg=window.Telegram&&window.Telegram.WebApp;
+ if(!tg)return;
+ try{
+  tg.ready();
+  tg.expand();
+  const user=tg.initDataUnsafe&&tg.initDataUnsafe.user;
+  if(user){
+   const name=(user.first_name||user.username||'بازیکن').trim();
+   document.getElementById('playerGreeting').textContent='خوش اومدی، '+name+' 🪙';
+  }
+ }catch(e){}
+})();
 const $=id=>document.getElementById(id);
 let score=Math.max(0,Number(localStorage.getItem('score'))||0);
 let taps=Math.max(0,Number(localStorage.getItem('cr_taps'))||0);
